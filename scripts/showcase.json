@@ -1,0 +1,6 @@
+[
+ {"slug":"northstarui","title":"NorthStarUI","summary":"A complete UI suite: unit frames, action bars, nameplates, raid frames, bags, chat and more, all in one look.","icon":"/img/logo.png","hero_image":"/img/hero.jpg","body":"/northstarui"},
+ {"slug":"north-star-guides","title":"North Star Guides","summary":"Leveling guides with a waypoint arrow, walking routes and smart zone detection.","icon":"/icons/quest-tracker.svg","hero_image":"/img/modules/quest-tracker-4.jpg","body":"/north-star-guides"},
+ {"slug":"presets","title":"UI Presets","summary":"Import a whole NorthStarUI layout in one paste, at your resolution.","icon":"/icons/profiles.svg","hero_image":"/img/modules/profiles-import-export-4.jpg","body":"/presets"},
+ {"slug":"custom-guides","title":"Custom Guides","summary":"Guides written by players, shared as one import string.","icon":"/icons/wagoui.svg","hero_image":"/img/modules/wagoui-profiles-4.jpg","body":"/guides"}
+]
