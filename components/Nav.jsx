@@ -9,7 +9,7 @@ function Entry({ href, icon, svg, label, ext }) {
   return ext ? <a className="nav-entry" href={href} target="_blank" rel="noopener noreferrer">{inner}</a> : <Link className="nav-entry" href={href}>{inner}</Link>;
 }
 function Group({ id, label, open, setOpen, children, wide }) {
-  return <div className={`nav-group${open === id ? ' is-open' : ''}`}>
+  return <div className={`nav-group${wide ? " nav-group--wide" : ""}${open === id ? " is-open" : ""}`}>
     <button className="nav-group__btn" aria-expanded={open === id} onClick={() => setOpen(open === id ? null : id)}>{label}<svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" stroke="currentColor" fill="none" strokeWidth="1.5" /></svg></button>
     {open === id && <div className={`nav-menu${wide ? ' nav-menu--wide' : ''}`}>{children}</div>}
   </div>;

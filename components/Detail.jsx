@@ -34,7 +34,7 @@ export default function Detail({ kind, slug }) {
         <header className="detail__head"><h1>{r.title}</h1>{K.sample(r) ? <span className="badge">Sample</span> : null}
           <div className="detail__by"><span className="author">{r.author?.avatar ? <img src={r.author.avatar} alt="" /> : <img src="/img/logo.png" alt="" />}{r.author?.username}</span><span className="muted">{new Date(r.created_at).toLocaleDateString()}</span></div>
           <div className="g-card__tags">{K.tagsOf(r).map(t => <span key={t} className="chip">{t}</span>)}{r.ui_scale ? <span className="chip">UI scale {r.ui_scale}</span> : null}</div></header>
-        {images.length ? <Lightbox images={images} main /> : <div className="panel empty">No screenshots yet.</div>}
+        {images.length ? <Lightbox images={images} main /> : <div className="detail-ph"><div><img src="/img/logo.png" alt="" />No screenshots yet</div></div>}
         {r.description ? <div className="panel article"><Md>{r.description}</Md></div> : null}
         {yt ? <div className="video"><iframe src={`https://www.youtube-nocookie.com/embed/${yt}`} title="Video" allowFullScreen loading="lazy" /></div> : null}
         {(r.links || []).length ? <div className="panel"><div className="filters__title">Links</div>{r.links.map(l => <div key={l}><a href={l} target="_blank" rel="noopener noreferrer">{l}</a></div>)}</div> : null}

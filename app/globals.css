@@ -165,3 +165,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
  .row2,.row3,.res-fields{grid-template-columns:1fr}.cta-band{flex-direction:column;align-items:flex-start}.page-head--row{flex-direction:column;align-items:flex-start}
 }
 @media (max-width:600px){.wrap,.topbar__inner{padding:0 14px}.showcase{grid-template-columns:1fr;margin-top:16px}.nav-cols{grid-template-columns:1fr}.hero{background-position:70% center}.toolbar{flex-direction:column;align-items:flex-start}.issue-filters select{flex:1;max-width:none}.article{padding:18px}.tbl{display:block;overflow-x:auto}}
+.topbar__inner{position:relative}.nav-group--wide{position:static}.nav-menu--wide{left:24px;right:24px;width:auto;max-width:1120px;margin:0 auto}
+.detail-ph{aspect-ratio:16/9;border:1px solid var(--line);border-radius:var(--r);display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(63,224,197,.12),transparent 60%),var(--panel);color:var(--muted);text-align:center}.detail-ph img{width:72px;opacity:.8;display:block;margin:0 auto 8px}
+@media (max-width:900px){.nav-menu--wide{max-width:none}}
