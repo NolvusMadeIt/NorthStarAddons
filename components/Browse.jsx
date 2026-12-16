@@ -14,11 +14,26 @@ export default function Browse({ kind }) {
   }, [K, q, tags, sort, rows, mine]);
   useEffect(() => { const t = setTimeout(() => load(false), 250); return () => clearTimeout(t); // eslint-disable-next-line
   }, [q, tags, sort, mine]);
+  // Counts on auto chips (presets: resolution): how many presets each chip would show with the other filters kept.
+  const [counts, setCounts] = useState({});
+  useEffect(() => {
+    const autos = K.groups.filter(g => g.auto); if (!autos.length) return;
+    let live = true;
+    const t = setTimeout(async () => {
+      const out = {};
+      await Promise.all(autos.flatMap(g => g.tags.map(async tag => {
+        const others = tags.filter(x => !g.tags.includes(x));
+        try { const [fn, args] = K.list(q, [...others, tag], sort, 0, mine); const d = await rpc(fn, { ...args, p_limit: 1 }); out[tag] = d.total; } catch { out[tag] = null; }
+      })));
+      if (live) setCounts(out);
+    }, 300);
+    return () => { live = false; clearTimeout(t); };
+  }, [K, q, tags, sort, mine]);
   const toggle = t => setTags(tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]);
   return <div className="browse">
     <aside className="filters panel">
       <div className="search"><Icon name="search" size={16} /><input value={q} onChange={e => setQ(e.target.value)} placeholder={`Search ${K.noun}s`} aria-label="Search" /></div>
-      {K.groups.map(g => <div key={g.name} className="filters__group"><div className="filters__title">{g.name}</div><div className="tagset">{g.tags.map(t => <button key={t} className={`tag${tags.includes(t) ? ' is-on' : ''}`} onClick={() => toggle(t)}>{t}</button>)}</div></div>)}
+      {K.groups.map(g => <div key={g.name} className="filters__group"><div className="filters__title">{g.name}</div><div className="tagset">{g.tags.map(t => <button key={t} className={`tag${tags.includes(t) ? ' is-on' : ''}`} onClick={() => toggle(t)}>{t}{g.auto && counts[t] != null ? <span className="tag__count">{counts[t]}</span> : null}</button>)}</div></div>)}
       {tags.length ? <button className="btn btn--sm btn--ghost" onClick={() => setTags([])}>Clear filters</button> : null}
     </aside>
     <div className="browse__main">

@@ -9,7 +9,7 @@ import Lightbox from './Lightbox';
 import Icon from './Icon';
 import Md from './Md';
 const RES = [['1080', '1080p'], ['1440', '1440p'], ['4k', '4K'], ['uw', 'Ultrawide']];
-async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); return true; } }
+async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch { try { const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return !!ok; } catch { return false; } } }
 export default function Detail({ kind, slug }) {
   const K = KINDS[kind]; const { session, signIn, isAdmin } = useAuth(); const router = useRouter();
   const [r, setR] = useState(undefined); const [cm, setCm] = useState([]); const [body, setBody] = useState(''); const [msg, setMsg] = useState(''); const [res, setRes] = useState(''); const [rep, setRep] = useState(null);
@@ -19,7 +19,7 @@ export default function Detail({ kind, slug }) {
   if (r === undefined) return <div className="wrap page"><div className="panel muted">Loading…</div></div>;
   if (!r) return <div className="wrap page"><div className="panel gate"><h1>{K.Noun} not found</h1><Link className="btn" href={K.base}>Back to {K.noun}s</Link></div></div>;
   const images = K.images(r);
-  const doCopy = async (text, count) => { await copyText(text); flash('Copied to clipboard'); if (count) { const [f, a] = K.copy(r.id); const d = await rpc(f, a).catch(() => null); if (d) setR({ ...r, downloads_count: d.downloads_count }); } };
+  const doCopy = async (text, count) => { if (!text) return flash('No string for this resolution yet.'); const ok = await copyText(text); if (!ok) return flash('Copy was blocked by the browser. Select the string and press Ctrl+C.'); flash('Copied to clipboard'); if (count) { const [f, a] = K.copy(r.id); const d = await rpc(f, a).catch(() => null); if (d) setR({ ...r, downloads_count: d.downloads_count }); } };
   const fav = async () => { if (!session) return signIn(); try { const [f, a] = K.like(r.id, !r.liked); const d = await rpc(f, a); setR({ ...r, liked: d.liked, likes_count: d.likes_count }); } catch (e) { flash(e.message); } };
   const share = async () => { const u = window.location.href; if (navigator.share) { try { await navigator.share({ title: r.title, url: u }); return; } catch {} } await copyText(u); flash('Link copied'); };
   const post = async e => { e.preventDefault(); if (!body.trim()) return; try { const [f, a] = K.addComment(r.id, body); await rpc(f, a); setBody(''); const [cf, ca] = K.comments(r.id); setCm(await rpc(cf, ca)); } catch (e2) { flash(e2.message); } };
