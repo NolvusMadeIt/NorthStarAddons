@@ -8,11 +8,12 @@ import { useAuth } from './Auth';
 import Lightbox from './Lightbox';
 import Icon from './Icon';
 import Md from './Md';
+import PresetPreview from './PresetPreview';
 const RES = [['1080', '1080p'], ['1440', '1440p'], ['4k', '4K'], ['uw', 'Ultrawide']];
 async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch { try { const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return !!ok; } catch { return false; } } }
 export default function Detail({ kind, slug }) {
   const K = KINDS[kind]; const { session, signIn, isAdmin } = useAuth(); const router = useRouter();
-  const [r, setR] = useState(undefined); const [cm, setCm] = useState([]); const [body, setBody] = useState(''); const [msg, setMsg] = useState(''); const [res, setRes] = useState(''); const [rep, setRep] = useState(null);
+  const [r, setR] = useState(undefined); const [cm, setCm] = useState([]); const [body, setBody] = useState(''); const [msg, setMsg] = useState(''); const [res, setRes] = useState(''); const [rep, setRep] = useState(null); const [view, setView] = useState('preview');
   const load = useCallback(async () => { try { const [f, a] = K.get(slug); const d = await rpc(f, a); setR(d); if (d) { const [cf, ca] = K.comments(d.id); setCm(await rpc(cf, ca)); if (kind === 'preset') setRes(RES.find(([k]) => d.strings?.[k])?.[0] || ''); } } catch (e) { setR(null); setMsg(e.message); } }, [K, slug, kind]);
   useEffect(() => { load(); }, [load, session]);
   const flash = m => { setMsg(m); setTimeout(() => setMsg(''), 2500); };
@@ -34,7 +35,10 @@ export default function Detail({ kind, slug }) {
         <header className="detail__head"><h1>{r.title}</h1>{K.sample(r) ? <span className="badge">Sample</span> : null}
           <div className="detail__by"><span className="author">{r.author?.avatar ? <img src={r.author.avatar} alt="" /> : <img src="/img/logo.png" alt="" />}{r.author?.username}</span><span className="muted">{new Date(r.created_at).toLocaleDateString()}</span></div>
           <div className="g-card__tags">{K.tagsOf(r).map(t => <span key={t} className="chip">{t}</span>)}{r.ui_scale ? <span className="chip">UI scale {r.ui_scale}</span> : null}</div></header>
-        {images.length ? <Lightbox images={images} main /> : <div className="detail-ph"><div><img src="/img/logo.png" alt="" />No screenshots yet</div></div>}
+        {kind === 'preset' ? <>
+          {images.length ? <div className="seg seg--tabs"><button className={view === 'preview' ? 'is-on' : ''} onClick={() => setView('preview')}>Layout preview</button><button className={view === 'shots' ? 'is-on' : ''} onClick={() => setView('shots')}>Screenshots ({images.length})</button></div> : null}
+          {view === 'shots' && images.length ? <Lightbox images={images} main /> : <PresetPreview strings={r.strings} res={res} onRes={setRes} uiScale={r.ui_scale} tags={K.tagsOf(r)} />}
+        </> : images.length ? <Lightbox images={images} main /> : <div className="detail-ph"><div><img src="/img/logo.png" alt="" />No screenshots yet</div></div>}
         {r.description ? <div className="panel article"><Md>{r.description}</Md></div> : null}
         {yt ? <div className="video"><iframe src={`https://www.youtube-nocookie.com/embed/${yt}`} title="Video" allowFullScreen loading="lazy" /></div> : null}
         {(r.links || []).length ? <div className="panel"><div className="filters__title">Links</div>{r.links.map(l => <div key={l}><a href={l} target="_blank" rel="noopener noreferrer">{l}</a></div>)}</div> : null}
