@@ -42,7 +42,7 @@ export default function Browse({ kind }) {
           <Link className="btn btn--primary btn--sm" href={`${K.base}/submit`}><Icon name="upload" size={16} /> Submit a {K.noun}</Link></div></div>
       {err ? <div className="panel error">{err}</div> : null}
       <div className="card-grid">{(rows || []).map(r => { const im = K.images(r)[0]; return <Link key={r.id} href={`${K.base}/${r.slug || r.id}`} className="g-card">
-        <div className="g-card__img">{im ? <img src={im} alt="" loading="lazy" /> : <div className="g-card__ph"><img src="/img/logo.png" alt="" /></div>}{K.sample(r) ? <span className="badge">Sample</span> : null}{r.featured ? <span className="badge badge--accent">Featured</span> : null}</div>
+        <div className="g-card__img">{im ? <img src={im} alt="" loading="lazy" /> : <div className="g-card__ph"><img src="/img/logo.png" alt="" /></div>}{K.sample(r) ? <span className="badge">Example</span> : null}{r.featured ? <span className="badge badge--accent">Featured</span> : null}</div>
         <div className="g-card__body"><h3>{r.title}</h3><div className="g-card__tags">{K.tagsOf(r).slice(0, 4).map(t => <span key={t} className="chip chip--sm">{t}</span>)}</div>
           <div className="g-card__meta"><span className="author">{r.author?.avatar ? <img src={r.author.avatar} alt="" /> : null}{r.author?.username}</span><span><Icon name="download" size={14} /> {r.downloads_count}</span><span><Icon name="heart" size={14} /> {r.likes_count}</span></div></div>
       </Link>; })}</div>

@@ -17,6 +17,7 @@ export default function Detail({ kind, slug }) {
   const load = useCallback(async () => { try { const [f, a] = K.get(slug); const d = await rpc(f, a); setR(d); if (d) { const [cf, ca] = K.comments(d.id); setCm(await rpc(cf, ca)); if (kind === 'preset') setRes(RES.find(([k]) => d.strings?.[k])?.[0] || ''); } } catch (e) { setR(null); setMsg(e.message); } }, [K, slug, kind]);
   useEffect(() => { load(); }, [load, session]);
   const flash = m => { setMsg(m); setTimeout(() => setMsg(''), 2500); };
+  if (r === undefined && kind === 'preset') return <div className="wrap page"><div className="detail"><div className="detail__main"><PresetPreview strings={{}} res="1440" onRes={() => {}} pageLoading /></div></div></div>;
   if (r === undefined) return <div className="wrap page"><div className="panel muted">Loading…</div></div>;
   if (!r) return <div className="wrap page"><div className="panel gate"><h1>{K.Noun} not found</h1><Link className="btn" href={K.base}>Back to {K.noun}s</Link></div></div>;
   const images = K.images(r);
@@ -32,12 +33,14 @@ export default function Detail({ kind, slug }) {
     <div className="crumbs"><Link href={K.base}>{K.Noun}s</Link><span>{r.title}</span></div>
     <div className="detail">
       <div className="detail__main">
-        <header className="detail__head"><h1>{r.title}</h1>{K.sample(r) ? <span className="badge">Sample</span> : null}
+        <header className="detail__head"><h1>{r.title}</h1>{K.sample(r) ? <span className="badge">Example</span> : null}
           <div className="detail__by"><span className="author">{r.author?.avatar ? <img src={r.author.avatar} alt="" /> : <img src="/img/logo.png" alt="" />}{r.author?.username}</span><span className="muted">{new Date(r.created_at).toLocaleDateString()}</span></div>
           <div className="g-card__tags">{K.tagsOf(r).map(t => <span key={t} className="chip">{t}</span>)}{r.ui_scale ? <span className="chip">UI scale {r.ui_scale}</span> : null}</div></header>
         {kind === 'preset' ? <>
           {images.length ? <div className="seg seg--tabs"><button className={view === 'preview' ? 'is-on' : ''} onClick={() => setView('preview')}>Layout preview</button><button className={view === 'shots' ? 'is-on' : ''} onClick={() => setView('shots')}>Screenshots ({images.length})</button></div> : null}
-          {view === 'shots' && images.length ? <Lightbox images={images} main /> : <PresetPreview strings={r.strings} res={res} onRes={setRes} uiScale={r.ui_scale} tags={K.tagsOf(r)} />}
+          {K.sample(r) ? <div className="nsp-notice nsp-notice--example"><b>Example preset.</b> This is a sample layout that will be replaced with a real import string and screenshot.</div> : null}
+          {view === 'shots' && images.length ? <Lightbox images={images} main /> : <PresetPreview strings={r.strings} res={res} onRes={setRes} uiScale={r.ui_scale} tags={K.tagsOf(r)} client={r.client} shots={images} shotRes={r.shot_res || ''} />}
+          {kind === 'preset' && r.shot_res && images[0] ? <p className="small muted shot-full"><a href={images[0].startsWith('/presets/') ? images[0].replace('.webp', '-full.png') : images[0]} target="_blank" rel="noreferrer">Open the full-size screenshot</a></p> : null}
         </> : images.length ? <Lightbox images={images} main /> : <div className="detail-ph"><div><img src="/img/logo.png" alt="" />No screenshots yet</div></div>}
         {r.description ? <div className="panel article"><Md>{r.description}</Md></div> : null}
         {yt ? <div className="video"><iframe src={`https://www.youtube-nocookie.com/embed/${yt}`} title="Video" allowFullScreen loading="lazy" /></div> : null}
@@ -64,6 +67,7 @@ export default function Detail({ kind, slug }) {
             <p className="muted small">In game: Settings → Import a guide, or <code>/northstar import</code>.</p>
           </>}
           <div className="action-row"><button className={`btn btn--sm${r.liked ? ' is-fav' : ''}`} onClick={fav}><Icon name="heart" size={16} /> {r.liked ? 'Favorited' : 'Favorite'}</button><button className="btn btn--sm" onClick={share}><Icon name="share" size={16} /> Share</button><button className="btn btn--sm" onClick={() => session ? setRep({ comment: null, reason: '' }) : signIn()}><Icon name="flag" size={16} /> Report</button></div>
+          {kind === 'preset' && (r.is_owner || isAdmin) ? <Link className="btn btn--sm btn--block" href={'/presets/' + (r.slug || r.id) + '/edit'}><Icon name="pen" size={16} /> Edit {r.is_example ? 'example' : 'preset'} (strings, screenshot)</Link> : null}
           {r.is_owner || isAdmin ? <button className="btn btn--sm btn--danger btn--block" onClick={delAll}><Icon name="trash" size={16} /> Delete {K.noun}</button> : null}
           {msg ? <div className="toast">{msg}</div> : null}
         </div>

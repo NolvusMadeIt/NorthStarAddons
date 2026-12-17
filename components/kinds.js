@@ -14,7 +14,7 @@ export const KINDS = {
     comments: id => ['gallery_comments', { p_id: id }], addComment: (id, b) => ['gallery_comment_add', { p_id: id, p_body: b }], delComment: id => ['gallery_comment_delete', { p_id: id }],
     report: (id, c, r) => ['gallery_report', { p_layout: id, p_comment: c, p_reason: r }], del: id => ['gallery_delete', { p_id: id }],
     images: r => (r.images || []).map(p => img('layout-images', p)),
-    tagsOf: r => [...(r.tags || []), ...Object.entries({ '1080': '1080p', '1440': '1440p', '4k': '4K', uw: 'Ultrawide' }).filter(([k]) => r.strings?.[k]).map(([, v]) => v)],
+    tagsOf: r => [...new Set([r.client === 'forever' ? 'Forever' : 'Retail', ...(r.tags || []).filter(t => t !== 'Retail' && t !== 'Forever')]), ...Object.entries({ '1080': '1080p', '1440': '1440p', '4k': '4K', uw: 'Ultrawide' }).filter(([k]) => r.strings?.[k]).map(([, v]) => v)],
     sample: r => r.is_example,
   },
   guide: {
